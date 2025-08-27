@@ -5,7 +5,7 @@
 package Login;
 
 
-import Login.gtaw;
+
 import koneksi.Koneksi; // Import koneksi yang tadi kita buat
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -14,59 +14,19 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import javax.swing.*;
+
 /**
  *
  * @author user
  */
-public class Login extends JFrame {
-    private JLabel lblUsername, lblPassword;
-    private JTextField tUsername;
-    private JPasswordField tPassword;
-    private JButton btnLoginKasir, btnCancelKasir;
+public class login extends JFrame {
+    public login() {
+    initComponents();   // <- ini wajib ada kalau pakai GUI Builder
+    this.setLocationRelativeTo(null); // biar jendela di tengah layar
+}
 
-    public Login() {
-        setTitle("Login Kasir");
-        setSize(300, 200);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(null);
 
-        // Label & TextField Username
-        lblUsername = new JLabel("Username:");
-        lblUsername.setBounds(20, 20, 80, 25);
-        add(lblUsername);
-
-        tUsername = new JTextField();
-        tUsername.setBounds(100, 20, 150, 25);
-        add(tUsername);
-
-        // Label & PasswordField
-        lblPassword = new JLabel("Password:");
-        lblPassword.setBounds(20, 60, 80, 25);
-        add(lblPassword);
-
-        tPassword = new JPasswordField();
-        tPassword.setBounds(100, 60, 150, 25);
-        add(tPassword);
-
-        // Tombol Login
-        btnLoginKasir = new JButton("Login");
-        btnLoginKasir.setBounds(40, 110, 80, 30);
-        add(btnLoginKasir);
-
-        // Tombol Cancel
-        btnCancelKasir = new JButton("Cancel");
-        btnCancelkasir.setBounds(150, 110, 80, 30);
-        add(btnCancelKasir);
-
-        // Action tombol Login
-        btnLoginKasir.addActionListener((ActionEvent e) -> {
-            loginProcess();
-        });
-
-        // Action tombol Cancel
-        btnCancelKasir.addActionListener(e -> System.exit(0));
-    }
+    
 
 
     /**
@@ -113,7 +73,7 @@ public class Login extends JFrame {
         tPass.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
 
         tPeran.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        tPeran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kasir", "Pelayan", "Koki", " " }));
+        tPeran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Kasir", "Pelayan", "Koki", "Admin", " ", " " }));
 
         btnCancel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         btnCancel.setText("CANCEL");
@@ -136,10 +96,9 @@ public class Login extends JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(316, 316, 316)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(316, 316, 316)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblUser)
                             .addComponent(lblPass)
@@ -155,15 +114,18 @@ public class Login extends JFrame {
                                     .addComponent(tPeran, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(50, 50, 50)
-                                .addComponent(btnLogin)))))
+                                .addComponent(btnLogin))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(358, 358, 358)
+                        .addComponent(jLabel1)))
                 .addContainerGap(372, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(51, 51, 51)
+                .addGap(53, 53, 53)
                 .addComponent(jLabel1)
-                .addGap(39, 39, 39)
+                .addGap(37, 37, 37)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblUser)
                     .addComponent(tUsn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -190,8 +152,46 @@ public class Login extends JFrame {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-
 // TODO add your handling code here:
+  String username = tUsn.getText();
+    String password = tPass.getText();
+    String peran = (String) tPeran.getSelectedItem();
+
+    if(username.isEmpty() || password.isEmpty() || peran == null){
+        JOptionPane.showMessageDialog(this, 
+            "Username, Password, dan Peran tidak boleh kosong!", 
+            "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+
+    try (Connection conn = Koneksi.getKoneksi()) {
+        String sql = "SELECT * FROM tbl_login WHERE username = ? AND password = ? AND peran = ?";
+        PreparedStatement pst = conn.prepareStatement(sql);
+        pst.setString(1, username);
+        pst.setString(2, password);
+        pst.setString(3, peran);
+
+        ResultSet rs = pst.executeQuery();
+        if (rs.next()) {
+            JOptionPane.showMessageDialog(this, "Login berhasil sebagai " + peran);
+
+            // Kalau perannya Kasir → buka kasir.java
+            if ("Kasir".equalsIgnoreCase(peran)) {
+                Kasir.kasir halamanKasir = new Kasir.kasir(); // pastikan nama class sama
+                halamanKasir.setVisible(true);
+                this.dispose(); // tutup form login
+            } else {
+                JOptionPane.showMessageDialog(this, 
+                    "Peran " + peran + " belum diarahkan ke tampilan tertentu.");
+            }
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Username / Password / Peran salah");
+        }
+
+    } catch (SQLException ex) {
+        JOptionPane.showMessageDialog(this, "Error koneksi: " + ex.getMessage());
+    }
 
 
     }//GEN-LAST:event_btnLoginActionPerformed
@@ -204,10 +204,6 @@ public class Login extends JFrame {
      * @param args the command line argument */
 public static void main(String args[]) {
         /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -216,23 +212,23 @@ public static void main(String args[]) {
                 }
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(gtaw.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(login.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(gtaw.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(login.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(gtaw.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(login.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(gtaw.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(login.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new gtaw().setVisible(true);
-            }
-        });
+        /* Tampilkan form */
+      SwingUtilities.invokeLater(new Runnable() {
+        public void run() {
+            new login().setVisible(true);
+        }
+    });
     }
+
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

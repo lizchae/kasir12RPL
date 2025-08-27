@@ -1,31 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package koneksi;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-
-/**
- *
- * @author user
- */
 public class Koneksi {
-      private static final String URL = "jdbc:postgresql://localhost:5432/localhost";
-    private static final String USER = "postgres";
-    private static final String PASSWORD = "lizazahra26";
+    private static Connection conn;
 
-    public static Connection getConnection() {
-        Connection conn = null;
-        try {
-            Class.forName("org.postgresql.Driver");
-            conn = DriverManager.getConnection(URL, USER, PASSWORD);
-            System.out.println("Koneksi berhasil!");
-        } catch (ClassNotFoundException | SQLException e) {
-            System.out.println("Koneksi gagal: " + e.getMessage());
+    // method untuk koneksi (utama)
+    public static Connection getKoneksi() {
+        if (conn == null) {
+            try {
+                // Sesuaikan dengan setting PostgreSQL kamu
+                String url = "jdbc:postgresql://localhost:5432/dbrestoran";
+                String user = "postgres";     // ganti sesuai username
+                String password = "lizazahra26"; // ganti sesuai password
+
+                conn = DriverManager.getConnection(url, user, password);
+                System.out.println("✅ Koneksi berhasil ke database!");
+            } catch (SQLException e) {
+                System.out.println("❌ Koneksi gagal: " + e.getMessage());
+            }
         }
         return conn;
+    }
+
+    // method utama buat tes koneksi
+    public static void main(String[] args) {
+        getKoneksi();
     }
 }

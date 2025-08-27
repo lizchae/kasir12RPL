@@ -1,0 +1,10 @@
+Kasir.kasir$6
+Kasir.kasir$7
+Kasir.kasir$8
+Kasir.kasir$9
+Kasir.kasir$2
+Kasir.kasir$3
+Kasir.kasir$4
+Kasir.kasir
+Kasir.kasir$5
+Kasir.kasir$1
